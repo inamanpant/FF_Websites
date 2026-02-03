@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You?</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(45deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Floating Background Particles */
+        .bg-heart {
+            position: absolute;
+            bottom: -50px;
+            background-color: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: floatUp 6s linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 0; }
+            50% { opacity: 0.6; }
+            100% { transform: translateY(-100vh) scale(1.5); opacity: 0; }
+        }
+
+        /* The Glass Card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            padding: 3rem;
+            text-align: center;
+            width: 90%;
+            max-width: 450px;
+            z-index: 10;
+        }
+
+        h1 {
+            color: #d6336c;
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.5);
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 25px;
+            border: none;
+            background: rgba(255, 255, 255, 0.6);
+            color: #d6336c;
+            font-size: 1rem;
+            outline: none;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            box-shadow: inset 2px 2px 5px rgba(0,0,0,0.05);
+        }
+
+        input::placeholder {
+            color: #ff8fa3;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(214, 51, 108, 0.3);
+        }
+
+        .btn-yes {
+            background: #ff6b81;
+            color: white;
+        }
+
+        .btn-yes:hover {
+            background: #ff4757;
+            transform: scale(1.05);
+        }
+
+        #noBtn {
+            background: white;
+            color: #ff6b81;
+            /* Important: z-index ensures it flies over everything */
+            z-index: 9999; 
+        }
+
+        .hidden { display: none; }
+        
+        .fade-in { animation: fadeIn 1s forwards; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .big-heart {
+            font-size: 80px;
+            color: #ff4757;
+            animation: heartbeat 1.5s infinite;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            15% { transform: scale(1.15); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.15); }
+            60% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="bg-animation"></div>
+
+    <div class="glass-card fade-in">
+        
+        <div id="step1">
+            <h1>Who is this for?</h1>
+            <input type="text" id="nameInput" placeholder="Enter their lovely name..." autocomplete="off">
+            <button class="btn btn-yes" onclick="goToStep2()">Continue ❤️</button>
+        </div>
+
+        <div id="step2" class="hidden">
+            <h1>Will you be my Valentine?</h1>
+            <div id="btnContainer" style="display: flex; justify-content: center; gap: 20px; align-items: center; min-height: 60px;">
+                <button class="btn btn-yes" onclick="goToStep3()">Yes!</button>
+                <button id="noBtn" class="btn" onmouseover="moveButton()" onclick="moveButton()">No</button>
+            </div>
+        </div>
+
+        <div id="step3" class="hidden">
+            <div class="big-heart">💖</div>
+            <h1 id="finalMessage" style="margin-top: 20px;"></h1>
+            <p style="color: #d6336c; font-size: 1.2rem;">You've made my day!</p>
+        </div>
+
+    </div>
+
+    <script>
+        // Background particles
+        const bgContainer = document.getElementById('bg-animation');
+        for (let i = 0; i < 15; i++) {
+            const span = document.createElement('span');
+            span.classList.add('bg-heart');
+            span.style.left = Math.random() * 100 + 'vw';
+            span.style.width = (Math.random() * 30 + 10) + 'px';
+            span.style.height = span.style.width;
+            span.style.animationDuration = (Math.random() * 3 + 4) + 's';
+            span.style.animationDelay = Math.random() * 5 + 's';
+            bgContainer.appendChild(span);
+        }
+
+        let userName = "";
+
+        function goToStep2() {
+            const input = document.getElementById('nameInput');
+            if (input.value.trim() === "") {
+                input.style.border = "2px solid #ff4757";
+                return;
+            }
+            userName = input.value.trim();
+            document.getElementById('step1').style.display = 'none';
+            const step2 = document.getElementById('step2');
+            step2.classList.remove('hidden');
+            step2.classList.add('fade-in');
+        }
+
+        function moveButton() {
+            const noBtn = document.getElementById('noBtn');
+            
+            // KEY FIX: Move the button to the body so it isn't trapped in the glass card
+            if (noBtn.parentNode !== document.body) {
+                document.body.appendChild(noBtn);
+            }
+
+            // Calculate random position within full viewport
+            const maxWidth = window.innerWidth - noBtn.offsetWidth - 20;
+            const maxHeight = window.innerHeight - noBtn.offsetHeight - 20;
+
+            const randomX = Math.max(10, Math.random() * maxWidth);
+            const randomY = Math.max(10, Math.random() * maxHeight);
+
+            // Apply new styles
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+        }
+
+        function goToStep3() {
+            // Hide the No button if it's floating around
+            const noBtn = document.getElementById('noBtn');
+            if(noBtn) noBtn.style.display = 'none';
+
+            document.getElementById('step2').style.display = 'none';
+            const step3 = document.getElementById('step3');
+            step3.classList.remove('hidden');
+            step3.classList.add('fade-in');
+            document.getElementById('finalMessage').innerText = `Have a great one, ${userName}!`;
+        }
+    </script>
+</body>
+</html>
